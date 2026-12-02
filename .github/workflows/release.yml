@@ -1,0 +1,29 @@
+name: Release Installers
+on:
+  push:
+    tags: ['v*']
+jobs:
+  release:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install
+      - run: npm test
+      - name: Build Windows
+        if: runner.os == 'Windows'
+        run: npm run build:win
+      - name: Build macOS
+        if: runner.os == 'macOS'
+        run: npm run build:mac
+      - name: Build Linux
+        if: runner.os == 'Linux'
+        run: npm run build:linux
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
