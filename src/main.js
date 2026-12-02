@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url';
 import { CheckpadStore } from './store.js';
 import { encryptNote, decryptNote } from './crypto.js';
 import { runAiAssist } from './ai.js';
+import { startApiServer } from './api.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let store;
@@ -28,6 +29,7 @@ function createWindow() {
 app.whenReady().then(async () => {
   store = new CheckpadStore(app.getPath('userData'));
   await store.load();
+  await startApiServer(store, Number(process.env.CHECKPAD_API_PORT || 4173));
 
   ipcMain.handle('store:get', () => store.data);
   ipcMain.handle('note:upsert', async (_, payload) => {

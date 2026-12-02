@@ -6,12 +6,25 @@ const PROMPTS = {
 };
 
 /**
- * Call OpenAI, Anthropic, or Gemini using native fetch (main process only).
+ * Call OpenAI, Anthropic, Gemini, LM Studio, or any lightweight local OpenAI-compatible server (e.g. llama-server).
  */
-export async function runAiAssist({ provider, apiKey, action, text }, fetchImpl = fetch) {
-  if (!apiKey) throw new Error('API key is required');
+export async function runAiAssist({ provider, apiKey, baseUrl, model, action, text }, fetchImpl = fetch) {
+  const isLocal = provider === 'lmstudio' || provider === 'local';
+  if (!isLocal && !apiKey) throw new Error('API key is required');
   const instruction = PROMPTS[action] || PROMPTS.improve;
   const prompt = `${instruction}\n\n${text}`;
+
+  if (isLocal) {
+    const endpoint = (baseUrl || (provider === 'lmstudio' ? 'http://127.0.0.1:1234/v1' : 'http://127.0.0.1:8080/v1')).replace(/\/$/, '');
+    const res = await fetchImpl(`${endpoint}/chat/completions`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}) },
+      body: JSON.stringify({ model: model || 'local-model', messages: [{ role: 'user', content: prompt }] }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error?.message || 'Local LLM request failed');
+    return data.choices?.[0]?.message?.content?.trim() || '';
+  }
 
   if (provider === 'openai') {
     const res = await fetchImpl('https://api.openai.com/v1/chat/completions', {
