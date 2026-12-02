@@ -3,6 +3,9 @@
   "version": "2.0.0",
   "description": "Advanced Notepad & Checklist with AI Integration and AES-256-GCM local encryption",
   "main": "src/main.js",
+  "bin": {
+    "checkpad": "./bin/checkpad.js"
+  },
   "type": "module",
   "scripts": {
     "start": "electron .",
@@ -16,9 +19,10 @@
     "appId": "com.checkpad.app",
     "productName": "Checkpad",
     "win": { "target": ["nsis"] },
-    "mac": { "target": ["dmg"] },
-    "linux": { "target": ["AppImage", "deb"] },
-    "files": ["src/**/*", "package.json"]
+    "nsis": { "createDesktopShortcut": true, "createStartMenuShortcut": true, "shortcutName": "Checkpad" },
+    "mac": { "target": ["dmg"], "category": "public.app-category.productivity" },
+    "linux": { "target": ["AppImage", "deb"], "category": "Utility", "desktop": { "Name": "Checkpad", "Comment": "Fast local-first notepad, checklists & AI" } },
+    "files": ["src/**/*", "bin/**/*", "package.json"]
   },
   "license": "MIT",
   "devDependencies": {
