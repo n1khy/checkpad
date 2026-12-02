@@ -9,4 +9,5 @@ contextBridge.exposeInMainWorld('checkpad', {
   deleteTask: (id) => ipcRenderer.invoke('task:delete', id),
   encrypt: (text, password) => ipcRenderer.invoke('crypto:encrypt', { text, password }),
   decrypt: (payload, password) => ipcRenderer.invoke('crypto:decrypt', { payload, password }),
+  aiAssist: (payload) => ipcRenderer.invoke('ai:assist', payload),
 });

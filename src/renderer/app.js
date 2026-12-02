@@ -116,25 +116,94 @@ $('preview-btn').onclick = () => {
 $('zen-btn').onclick = () => document.querySelector('.app-shell').classList.toggle('zen');
 $('theme-select').onchange = (e) => document.documentElement.setAttribute('data-theme', e.target.value);
 
-$('lock-btn').onclick = async () => {
+$('ai-btn').onclick = () => $('ai-bar').classList.toggle('hidden');
+
+document.querySelectorAll('.ai-act').forEach((btn) => {
+  btn.onclick = async () => {
+    const text = $('note-editor').value.trim();
+    const apiKey = $('ai-key').value.trim();
+    if (!text || !apiKey) return;
+    $('save-status').textContent = 'AI thinking...';
+    try {
+      const out = await api.aiAssist({
+        provider: $('ai-provider').value,
+        apiKey,
+        action: btn.dataset.action,
+        text,
+      });
+      if (btn.dataset.action === 'tasks') {
+        for (const line of out.split('\n').map((l) => l.replace(/^[-*•\d.]+\s*/, '').trim()).filter(Boolean)) {
+          state.checklists = await api.addTask({ text: line, priority: 'Medium' });
+        }
+        renderTasks();
+      } else {
+        $('note-editor').value = out;
+        updateStats();
+        scheduleSave();
+      }
+      $('save-status').textContent = 'AI done';
+    } catch (err) {
+      $('save-status').textContent = `AI error: ${err.message}`;
+    }
+  };
+});
+
+function openPalette() {
+  $('modal-title').textContent = 'Command Palette';
+  $('modal-input').type = 'text';
+  $('modal-input').value = '';
+  $('modal-input').placeholder = 'Search notes...';
+  $('modal-confirm').classList.add('hidden');
+  $('modal-results').classList.remove('hidden');
+  const renderMatches = () => {
+    const q = $('modal-input').value.toLowerCase();
+    $('modal-results').innerHTML = '';
+    for (const n of state.notes.filter((n) => (n.title || '').toLowerCase().includes(q))) {
+      const li = document.createElement('li');
+      li.textContent = n.title || 'Untitled';
+      li.onclick = () => { selectNote(n.id); $('modal-backdrop').classList.add('hidden'); };
+      $('modal-results').appendChild(li);
+    }
+  };
+  $('modal-input').oninput = renderMatches;
+  renderMatches();
+  $('modal-backdrop').classList.remove('hidden');
+  $('modal-input').focus();
+}
+
+$('cmd-btn').onclick = openPalette;
+$('modal-cancel').onclick = () => $('modal-backdrop').classList.add('hidden');
+
+$('lock-btn').onclick = () => {
   const note = state.notes.find((n) => n.id === activeNoteId);
   if (!note) return;
-  const password = window.prompt(note.encrypted ? 'Enter password to decrypt:' : 'Set password to encrypt:');
-  if (!password) return;
-  if (note.encrypted) {
-    try {
-      const plain = await api.decrypt(note.encrypted, password);
-      await api.upsertNote({ id: note.id, title: note.title, content: plain, encrypted: null });
-    } catch {
-      window.alert('Invalid password');
-      return;
+  $('modal-title').textContent = note.encrypted ? 'Decrypt Note' : 'Encrypt Note';
+  $('modal-input').type = 'password';
+  $('modal-input').value = '';
+  $('modal-input').placeholder = 'Enter password...';
+  $('modal-results').classList.add('hidden');
+  $('modal-confirm').classList.remove('hidden');
+  $('modal-backdrop').classList.remove('hidden');
+  $('modal-input').focus();
+  $('modal-confirm').onclick = async () => {
+    const password = $('modal-input').value;
+    if (!password) return;
+    if (note.encrypted) {
+      try {
+        const plain = await api.decrypt(note.encrypted, password);
+        await api.upsertNote({ id: note.id, title: note.title, content: plain, encrypted: null });
+      } catch {
+        $('save-status').textContent = 'Invalid password';
+        return;
+      }
+    } else {
+      const encrypted = await api.encrypt($('note-editor').value, password);
+      await api.upsertNote({ id: note.id, title: note.title, content: '', encrypted });
     }
-  } else {
-    const encrypted = await api.encrypt($('note-editor').value, password);
-    await api.upsertNote({ id: note.id, title: note.title, content: '', encrypted });
-  }
-  state = await api.getData();
-  selectNote(note.id);
+    $('modal-backdrop').classList.add('hidden');
+    state = await api.getData();
+    selectNote(note.id);
+  };
 };
 
 $('note-title').oninput = scheduleSave;
@@ -147,9 +216,15 @@ $('note-editor').oninput = () => {
 };
 
 window.addEventListener('keydown', (e) => {
-  if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'z') {
+  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'z') {
     e.preventDefault();
     $('zen-btn').click();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+    e.preventDefault();
+    openPalette();
+  } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'j') {
+    e.preventDefault();
+    $('ai-btn').click();
   }
 });
 

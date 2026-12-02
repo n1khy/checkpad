@@ -98,3 +98,37 @@ input, select, textarea {
   color: var(--muted);
   border-top: 1px solid var(--border);
 }
+.ai-bar {
+  display: flex;
+  gap: 8px;
+  padding: 8px 16px;
+  background: rgba(255,255,255,0.03);
+  border-bottom: 1px solid var(--border);
+  align-items: center;
+}
+.ai-bar.hidden, .modal-backdrop.hidden { display: none; }
+#ai-key { flex: 1; max-width: 240px; }
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.65);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+.modal {
+  width: 440px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.modal-results { list-style: none; max-height: 200px; overflow-y: auto; display: flex; flex-direction: column; gap: 4px; }
+.modal-results li { padding: 7px 10px; border-radius: 6px; cursor: pointer; font-size: 13px; background: rgba(255,255,255,0.03); }
+.modal-results li:hover { background: rgba(59,130,246,0.2); }
+.modal-actions { display: flex; justify-content: flex-end; gap: 8px; }

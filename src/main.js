@@ -3,6 +3,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { CheckpadStore } from './store.js';
 import { encryptNote, decryptNote } from './crypto.js';
+import { runAiAssist } from './ai.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 let store;
@@ -56,6 +57,7 @@ app.whenReady().then(async () => {
   });
   ipcMain.handle('crypto:encrypt', (_, { text, password }) => encryptNote(text, password));
   ipcMain.handle('crypto:decrypt', (_, { payload, password }) => decryptNote(payload, password));
+  ipcMain.handle('ai:assist', (_, payload) => runAiAssist(payload));
 
   createWindow();
   app.on('activate', () => {

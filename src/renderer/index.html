@@ -41,11 +41,25 @@
       <header class="toolbar">
         <input id="note-title" class="title-input" type="text" placeholder="Note title..." />
         <div class="toolbar-actions">
+          <button id="cmd-btn" class="btn" title="Ctrl+K">Search</button>
+          <button id="ai-btn" class="btn" title="Ctrl+J">AI</button>
           <button id="preview-btn" class="btn">Preview</button>
           <button id="lock-btn" class="btn">Lock</button>
           <button id="delete-note-btn" class="btn danger">Delete</button>
         </div>
       </header>
+      <div id="ai-bar" class="ai-bar hidden">
+        <select id="ai-provider">
+          <option value="openai">OpenAI</option>
+          <option value="anthropic">Claude</option>
+          <option value="gemini">Gemini</option>
+        </select>
+        <input id="ai-key" type="password" placeholder="API Key..." />
+        <button class="btn ai-act" data-action="improve">Improve</button>
+        <button class="btn ai-act" data-action="grammar">Fix Grammar</button>
+        <button class="btn ai-act" data-action="summarize">Summarize</button>
+        <button class="btn ai-act" data-action="tasks">To Checklist</button>
+      </div>
       <div class="editor-split">
         <textarea id="note-editor" placeholder="Write markdown notes..."></textarea>
         <div id="note-preview" class="preview hidden"></div>
@@ -55,6 +69,17 @@
         <span id="save-status">Saved locally</span>
       </footer>
     </main>
+  </div>
+  <div id="modal-backdrop" class="modal-backdrop hidden">
+    <div class="modal">
+      <h3 id="modal-title">Command Palette</h3>
+      <input id="modal-input" type="text" placeholder="Type to search notes..." />
+      <ul id="modal-results" class="modal-results"></ul>
+      <div class="modal-actions">
+        <button id="modal-cancel" class="btn">Cancel</button>
+        <button id="modal-confirm" class="btn primary hidden">Confirm</button>
+      </div>
+    </div>
   </div>
   <script type="module" src="./app.js"></script>
 </body>
